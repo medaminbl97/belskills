@@ -371,8 +371,10 @@ Then, per submodule:
   up-to-date `dev` (`git merge --ff-only origin/dev` first). Never commit on `dev` or `main`.
 - **Pending changes, on a feature branch**: keep it. Make sure it contains current
   `origin/dev`; if it does not, ask before merging or rebasing.
-- The shared skills submodule (`.agents/skills`) is committed and merged **first**,
-  because other submodules may rely on it.
+- The shared skills submodule (`.agents/skills`) is the **exception**: it lives on `main`, and
+  its changes are committed **directly on `main`** (no feature branch, no merge request) and pushed
+  with the user's approval. Do it **first**, because other submodules may rely on it. Its pointer
+  must reference a commit that is on the remote `main`, not `dev`.
 
 ### Phase 2. Commit inside each submodule, then stop
 
@@ -401,8 +403,10 @@ touch the superproject until the user says everything is merged into `dev`.
 
 ### Guardrails for the variant
 
-- Never stage a submodule pointer whose commit is not on the remote `dev`.
-- Never commit inside a submodule on `dev` or `main`, and never force push.
+- Never stage a submodule pointer whose commit is not on the remote `dev` (on the remote `main`
+  for the skills submodule).
+- Never commit inside a product submodule on `dev` or `main` (only the skills submodule is committed
+  directly on `main`), and never force push.
 - Never stage `.env`, `*.tfvars`, tokens or state of any submodule.
 - Ignore pointer changes that only come from a stale local checkout: update the checkout
   to `origin/dev` instead of committing them.
