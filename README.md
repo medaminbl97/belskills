@@ -11,6 +11,7 @@ Shared agent skills, grouped by tech stack. Each skill is a folder containing a 
 | [`add-i18n-content`](react/add-i18n-content/SKILL.md) | Sets up typed i18next + react-i18next, with translation keys derived from the JSON namespace files. |
 | [`api-query-integration`](react/api-query-integration/SKILL.md) | Integrates a backend API: OpenAPI clients, React Query query functions, options and keys, data validation and route loaders. |
 | [`create-component`](react/create-component/SKILL.md) | Builds a React + shadcn component (also from reference images) by reusing the existing component tiers. |
+| [`tanstack-routes`](react/tanstack-routes/SKILL.md) | Where TanStack routes, pages and layouts live and how they are named: route files only wire a page in, pages and layouts live in `src/pages/<name>/`, nesting uses folders. |
 
 ### Directus — [`directus/`](directus/)
 

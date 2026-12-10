@@ -19,7 +19,7 @@ Create a new React component that composes the project's existing component tier
 
 1. **`src/components/ui/`** — shadcn primitives (buttons, inputs, dialogs, etc.), generated via `npx shadcn@latest add <name>`. These are the base building blocks (Radix UI + class-variance-authority + `cn`; use the Radix variant of shadcn, not Base UI).
 2. **`src/components/`** — shared/common components used across multiple pages/routes (e.g. navigation bars, loading indicators, pending states). Built from tier 1.
-3. **`src/pages/<page-name>/components/`** — components used only within a single page. Co-located with that page, built from tiers 1 and 2.
+3. **`src/pages/<page-name>/components/`** — components used only within a single page. Co-located with that page, built from tiers 1 and 2. The page itself sits beside that folder (`src/pages/<page-name>/<page-name>-page.tsx`); see `tanstack-routes`.
 
 ## Procedure
 
@@ -82,6 +82,6 @@ Controls should answer the hand: a pressable thing lifts under the pointer, squi
 ## Notes
 
 - Brand-specific visual variants of an existing primitive (e.g. custom-branded button colors/shapes) belong as extra `cva` variants inside the tier 1 primitive itself (`src/components/ui/button.tsx`'s `variant`/`shape`/`size` options), not as a separate wrapper component. Only create a new component when the thing being built has distinct markup/behavior, not just distinct styling of an existing primitive.
-- Framework-generated route files (e.g. file-based routing directories) are managed by the router — don't create components there; components belong in `src/components/` or `src/pages/*/components/`.
+- Route files (e.g. a file-based routing directory such as `src/routes/`) are router wiring only — don't create components there; components belong in `src/components/` or `src/pages/*/components/`. A page itself is `src/pages/<page-name>/<page-name>-page.tsx` and a layout is `src/pages/<name>/<name>-layout.tsx`. For where routes, pages and layouts go and how they are named, use `tanstack-routes`.
 - **Generalize before naming after a single use case.** When a new component's core interaction pattern (e.g. "a group of selectable cards") is likely to recur with different content (numbers, text labels, icons, etc.), build a general-purpose base component first (generic over its value type where relevant, e.g. `<TValue extends string | number>`), then build the specific use case as a thin preset on top of it. Don't name a component after its first concrete use case if the underlying pattern is reusable — name the base after the pattern, and let callers inject their own child content/labels into each option.
 - TypeScript generic type parameters should be named `T` or `T<PascalCase>` (e.g. `TValue`, `TItem`) to stay compatible with common `@typescript-eslint/naming-convention` setups — plain names like `Value` often fail lint.
