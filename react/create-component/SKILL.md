@@ -42,6 +42,7 @@ Create a new React component that composes the project's existing component tier
    - Use the project's path aliases for imports (commonly `@/*` resolving to `src/*`), consistent with surrounding files.
    - Compose from `src/components/ui/*` primitives and any relevant `src/components/*` shared components rather than raw HTML elements where a primitive already covers it (e.g. use `Button` from `@/components/ui/button` instead of a raw `<button>`).
    - Do not add comments explaining what the code does. Do not over-engineer props beyond what was asked.
+   - **Give interactive components motion** with the [Motion](https://motion.dev) library (`motion` package, `import { motion } from 'motion/react'`). See "Motion" below.
 
 4. **Wire it up** if the user indicated where it's used (import it into the page/route that needs it). Don't invent usage sites that weren't requested.
 
@@ -52,6 +53,25 @@ Create a new React component that composes the project's existing component tier
    - Only cover props/variants the component actually exposes — don't invent states it doesn't have.
 
 6. **Verify**: run the project's lint command on the touched files if feasible, and visually sanity-check the composed primitives' prop names against the actual files in `src/components/ui/` (don't guess prop names — read the primitive file first).
+
+## Motion
+
+Controls should answer the hand: a pressable thing lifts under the pointer, squishes when pressed and springs back with a small overshoot; a mark that moves between options (the chosen segment, an active tab, a nav highlight) slides instead of jumping.
+
+- **Library:** `motion` (`motion/react`). If the project does not have it yet, add it once and say so.
+- **Shared presets, no ad-hoc numbers.** Keep springs and gestures in one module (e.g. `src/lib/motion.ts`: `springPress`, `springLayout`, `pressable`, `pressableSmall`) and spread them: `<motion.button {...pressable} />`. Create that module the first time if it is missing; afterwards reuse it.
+- **Where motion goes:**
+  - Pressables (buttons, chips, toggles, clickable cards): `whileHover` scale up a little, `whileTap` scale down, spring transition. Smaller controls get a slightly larger relative change; a text-only action only gives way on tap.
+  - A selection mark moving between items: one `motion.span` with a `layoutId`, rendered in the chosen item only, inside a `LayoutGroup` with a unique id (`React.useId()`) per instance so two controls on one page do not share it.
+  - Things that appear and leave (dialogs, popovers, toasts, list items): `AnimatePresence` with `initial` / `animate` / `exit` on opacity and a short translate or scale.
+- **Rules:**
+  - Animate `transform` and `opacity` only. Colours, borders and shadows stay CSS transitions (`transition-[background-color,border-color]`); never `transition-all` or `transition-colors` on an element that also has a focus outline, since it fades the outline in.
+  - No gestures when disabled: `{...(props.disabled ? {} : pressable)}`.
+  - Radix primitives: put the motion element inside with `asChild` (`<TogglePrimitive.Root asChild {...props}><motion.button>{props.children}</motion.button></TogglePrimitive.Root>`). For a component's own `asChild` prop, use `motion.create(Slot.Root)`.
+  - Type motion components' props with `HTMLMotionProps<'button'>` (not `React.ComponentProps<'button'>`, whose animation and drag handlers clash with Motion's).
+  - Respect reduced motion: the app root wraps everything in `<MotionConfig reducedMotion="user">` (add it if it is missing).
+  - Keep it quick (springs settle in well under half a second) and subtle (scales within about 0.9 to 1.06). Motion that gets in the way of reading or clicking is a bug.
+- **Verify** in a browser: read `getComputedStyle(el).transform` while hovered and pressed, and sample a moving mark's position over a few frames to see that it travels and settles.
 
 ## Notes
 
