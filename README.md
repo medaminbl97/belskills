@@ -33,6 +33,14 @@ Skills that work with any stack.
 | [`commit-changes`](tooling/commit-changes/SKILL.md) | Groups uncommitted changes by feature and dependency order, then commits them with clear messages on one feature branch per area. |
 | [`setup-pre-commit`](tooling/setup-pre-commit/SKILL.md) | Creates a `.pre-commit-config.yaml` that fits the project (lint, typecheck, format, commit messages), installs it and checks that the hooks run. |
 
+### Workflows: [`workflows/`](workflows/)
+
+Skills that run a whole way of working and call the other skills for their steps.
+
+| Skill | What it does |
+| --- | --- |
+| [`agentic-dev-workflow`](workflows/agentic-dev-workflow/SKILL.md) | Plan, implement, verify, review, commit, merge. Every stage leaves evidence, a fresh agent reviews the diff, and the user approves the plan, the review findings, the commit and the merge. Uses `commit-changes` for commits and the GitHub or GitLab MCP server (or `gh` / `glab`) to push, open the request, watch the pipeline and merge. |
+
 ## Usage
 
 Add this repo to a project as a git submodule:
