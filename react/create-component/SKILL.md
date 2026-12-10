@@ -17,7 +17,7 @@ Create a new React component that composes the project's existing component tier
 
 ## Component tiers (check in this order)
 
-1. **`src/components/ui/`** — shadcn primitives (buttons, inputs, dialogs, etc.), generated via `npx shadcn@latest add <name>`. These are the base building blocks (base-ui + class-variance-authority + `cn`).
+1. **`src/components/ui/`** — shadcn primitives (buttons, inputs, dialogs, etc.), generated via `npx shadcn@latest add <name>`. These are the base building blocks (Radix UI + class-variance-authority + `cn`; use the Radix variant of shadcn, not Base UI).
 2. **`src/components/`** — shared/common components used across multiple pages/routes (e.g. navigation bars, loading indicators, pending states). Built from tier 1.
 3. **`src/pages/<page-name>/components/`** — components used only within a single page. Co-located with that page, built from tiers 1 and 2.
 
@@ -45,7 +45,7 @@ Create a new React component that composes the project's existing component tier
 
 4. **Wire it up** if the user indicated where it's used (import it into the page/route that needs it). Don't invent usage sites that weren't requested.
 
-5. **Create a story.** This is default behavior for every tier 2 (`src/components/`) and tier 3 (`src/pages/*/components/`) component — do it without being asked. Skip it for tier 1 (`src/components/ui/`) shadcn primitives unless the user explicitly asks for one, since those are generated/vendored components.
+5. **Create a story (optional).** Only when the project already uses Storybook (a `.storybook/` folder or a `storybook` script in `package.json`) or the user asks for one. Never install or set up Storybook as part of this skill, and skip this step entirely when the user says not to write stories. When it applies, write one for every tier 2 (`src/components/`) and tier 3 (`src/pages/*/components/`) component without being asked; skip tier 1 (`src/components/ui/`) shadcn primitives unless the user explicitly asks for one, since those are generated/vendored components.
    - **Tier 2** (`src/components/`): story goes in `src/stories/<kebab-case-name>.stories.ts`, matching the existing convention — not co-located with the component.
    - **Tier 3** (`src/pages/*/components/`): story goes in `src/stories/<kebab-case-name>.stories.ts` as well, keeping all stories in the one `src/stories/` directory (there's no existing page-local story to follow, so use the same location/pattern as tier 2 rather than inventing a new co-located convention).
    - Use the existing `Meta`/`StoryObj` pattern from `@storybook/react` (check existing story files for the shape/conventions: `title: 'Components/<Name>'` or `'Pages/<PageName>/<Name>'` for page-local components, `parameters.layout`, an `args`-based `Default` story plus any meaningfully different variants/states the component actually supports).
