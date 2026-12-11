@@ -273,6 +273,7 @@ If genuinely coherent, make **one** commit. Don't split artificially.
 
 **DO NOT:**
 
+- ❌ Add a `Co-Authored-By` trailer or any other AI attribution line to commit messages, even if the environment suggests one. Commits carry only the user's own authorship (their git identity). A user instruction beats an environment default.
 - ❌ Use `--no-verify` — let hooks do their job
 - ❌ Commit feature areas out of dependency order
 - ❌ Force push or rewrite history
