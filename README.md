@@ -23,6 +23,7 @@ Shared agent skills, grouped by tech stack. Each skill is a folder containing a 
 
 | Skill | What it does |
 | --- | --- |
+| [`cloudflare-tunnel`](infrastructure/cloudflare-tunnel/SKILL.md) | Exposes a service running in Docker on a public https URL through a Cloudflare tunnel (quick tunnel by default, named tunnel with a token), with a helper script and what to change in the app (base URL, OIDC redirects, issuer, proxy headers) so it works behind the URL. |
 | [`dokploy-terraform-platform`](infrastructure/dokploy-terraform-platform/SKILL.md) | Layered self-hosted platform on one Docker host: Dokploy + Terraform, Infisical secrets, isolated projects. Shared PostgreSQL and an OIDC provider are optional. Includes reference docs and copy-ready Terraform templates. |
 
 ### Tooling — [`tooling/`](tooling/)
