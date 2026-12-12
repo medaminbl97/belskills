@@ -28,6 +28,58 @@ Quick tunnels need no account and are for testing only: no uptime promise, a lim
 requests in flight, and no Server-Sent Events (streaming responses that use SSE stall; WebSockets
 work). Use a named tunnel for anything beyond a test.
 
+## Working from inside a dev container
+
+Tested on 2026-12-12 with the dev container, a Keycloak container and an nginx gateway, exposed
+through a tunnel. The dev container has the host's Docker through a mounted socket, so every
+`docker run` starts a **sibling** container on the host, not a child. That changes four things:
+
+1. **Names do not resolve on the default bridge.** The dev container, and anything started with
+   plain `docker run`, sits on the default `bridge` network. It has no container name DNS (only
+   user-defined and compose networks do). Use the container **IP** as the target:
+   `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>`, or
+   `hostname -I` inside the dev container. IPs change when a container restarts, so look them up
+   again when something goes 502. A nginx config that proxies to several containers needs the IPs
+   too (or put all of them on a user-defined network with `docker network create` and `connect`).
+2. **A process inside the dev container is reachable at the dev container's IP.** Expose a Vite
+   or `python3 -m http.server` the same way: it must listen on `0.0.0.0` (not `127.0.0.1`), and
+   the tunnel target is `http://<dev-container-ip>:<port>` on network `bridge`:
+   `tunnel.sh up demo http://$(hostname -I | awk '{print $1}'):8099 bridge`.
+   For a one-off page: copy it to an empty directory as `index.html`, serve that directory, tunnel
+   the port, and stop both afterwards.
+3. **`docker run -v <path>` uses paths on the Docker host, not in the dev container.** A path such
+   as `/workspaces/...` does not exist there, so the mount is empty (or Docker creates an empty
+   directory). Put files in with `docker cp` after `docker create`, bake them into an image, or
+   serve them from a process in the dev container instead (point 2).
+4. **Published ports are on the host, not in the dev container.** `localhost:<port>` inside the dev
+   container does not reach a container started with `-p`. Use the container IP and its internal
+   port.
+
+Behind a gateway that serves several things under one URL (UI at `/`, Keycloak at `/_auth`):
+
+- The tunnel ends https at Cloudflare and speaks plain http to the origin. nginx must pass the
+  original scheme on: `map $http_x_forwarded_proto $fwd_proto { default $scheme; https https; }`
+  then `proxy_set_header X-Forwarded-Proto $fwd_proto;`. Without it the app thinks it is on http,
+  builds `http://` callbacks and drops `Secure` cookies.
+- Session cookies that hold provider tokens are split into chunks and can reach 5 KB or more.
+  Raise `large_client_header_buffers 8 32k;` and `proxy_buffer_size 64k; proxy_buffers 8 64k;`, or
+  the gateway answers 400 or 502 after login.
+- Keycloak behind a path and a public host: `KC_HTTP_RELATIVE_PATH=/_auth`,
+  `KC_HOSTNAME=https://<url>/_auth`, `KC_PROXY_HEADERS=xforwarded`. With
+  `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true` the app server can reach Keycloak on the internal address
+  (discovery and token calls) while the issuer in the tokens and the browser redirects stay on the
+  public URL. Block `/_auth/admin`, `/_auth/realms/master`, `/_auth/metrics` and `/_auth/health`
+  in the gateway so the admin console is not public.
+- The realm client needs the tunnel callback and logout redirect URIs. For the eOS stack
+  `EOS_CORE_UI_URL=<url>` at realm import time does it; an existing realm must be edited.
+- Keep the **dev container's own env** in step: the UI process needs `BETTER_AUTH_URL=<url>` and the
+  public `OIDC_ISSUER` (or the internal address with backchannel dynamic). Two copies of a server
+  with different secrets accept each other's cookies as invalid; compare with
+  `tr '\0' '\n' < /proc/<pid>/environ` before testing.
+- A tunnel URL is new on every start. Start order: Keycloak with the new `KC_HOSTNAME` needs the URL
+  first, so create the tunnel, read the URL, then (re)start Keycloak, the gateway and the UI.
+  Tip: starting the tunnel before the other containers only needs the gateway's IP.
+
 ## Procedure
 
 ### 1. Find the target: service name, port, network
@@ -139,3 +191,11 @@ logged by Cloudflare and can leak through browser history and chat.
 | `invalid redirect_uri` from the provider | The tunnel callback URL is not in the client's redirect URIs. |
 | Token rejected after login, issuer mismatch | Issuer in the token differs from the configured one (`http` vs `https`, old host). Set the provider's public hostname to the tunnel URL. |
 | Streaming responses hang | Quick tunnels do not carry SSE. Use a named tunnel. |
+| cloudflared log: `Incoming request ended abruptly: context canceled` on `/__tsd/console-pipe/sse` | TanStack dev tools use SSE, which quick tunnels cut. Harmless for the app; ignore it or disable the devtools plugin for the demo. |
+| `failed to sufficiently increase receive buffer size` in the log | UDP buffer warning of the QUIC transport. Harmless. |
+| 502 from the tunnel right after a container restart | The target's IP changed on the default bridge. Look up the IP again and recreate the tunnel (or the gateway config). |
+| Target works by name in compose but not from the tunnel on `bridge` | The default bridge has no name DNS. Use IPs, or put the containers on one user-defined network. |
+| Container started from the dev container has an empty mounted directory | `-v` paths are host paths. Use `docker cp`, an image, or serve from the dev container. |
+| Login works but the next request is 400 / 502 | Cookie chunks exceed nginx header buffers. See the gateway settings above. |
+| App builds `http://` links behind the tunnel | `X-Forwarded-Proto` is lost in the gateway. Use the `map` shown above. |
+| Session works on one server but not on a second copy | The copies have different `BETTER_AUTH_SECRET` (or issuer). Cookies are sealed with the secret. |
