@@ -33,6 +33,7 @@ Skills that work with any stack.
 | Skill | What it does |
 | --- | --- |
 | [`commit-changes`](tooling/commit-changes/SKILL.md) | Groups uncommitted changes by feature and dependency order, then commits them with clear messages on one feature branch per area. |
+| [`session-status`](tooling/session-status/SKILL.md) | Keeps a git-ignored `.claude/STATUS.md` per project, loads it at session start through a hook, and proposes `/clear` when a task is done. |
 | [`setup-pre-commit`](tooling/setup-pre-commit/SKILL.md) | Creates a `.pre-commit-config.yaml` that fits the project (lint, typecheck, format, commit messages), installs it and checks that the hooks run. |
 
 ### Workflows: [`workflows/`](workflows/)
